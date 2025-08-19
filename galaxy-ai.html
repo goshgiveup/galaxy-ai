@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Galaxy Studios AI</title>
+<style>
+  :root { --bg:#0b0b13; --panel:#121226; --accent:#6cf1ff; --text:#e9f3ff; --muted:#9aa7bd; }
+  body { margin:0; font-family: Inter, system-ui, Arial; background: radial-gradient(1200px 800px at 20% -10%, #1b1140, #0b0b13); color:var(--text); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
+  .card { background: rgba(18, 18, 38, .8); border: 1px solid rgba(108,241,255,.15); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); overflow:hidden; }
+  header { padding: 18px 20px; border-bottom: 1px solid rgba(108,241,255,.15); display:flex; align-items:center; gap:12px; }
+  header .dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow: 0 0 12px var(--accent); }
+  header h1 { font-size: 18px; margin:0; letter-spacing:.5px; }
+  #chat { height: 520px; overflow-y: auto; padding: 18px; scroll-behavior: smooth; }
+  .msg { display:flex; gap:12px; margin: 10px 0; }
+  .msg .bubble { max-width: 75%; padding: 12px 14px; border-radius: 12px; line-height:1.4; }
+  .user .bubble { margin-left:auto; background:#1e2a40; border:1px solid rgba(108,241,255,.25); }
+  .bot .bubble  { background:#10192b; border:1px solid rgba(108,241,255,.15); }
+  .small { color:var(--muted); font-size:12px; }
+  .inputbar { display:flex; gap:10px; padding: 14px; border-top: 1px solid rgba(108,241,255,.15); }
+  input, button { font: inherit; }
+  #q { flex:1; padding:12px 14px; border-radius: 12px; border:1px solid rgba(108,241,255,.25); background:#0d1526; color:var(--text); outline:none; }
+  #send { padding:12px 16px; border-radius: 12px; border:1px solid rgba(108,241,255,.25); background: linear-gradient(45deg, #31d0ff, #7c58ff); color:#061018; font-weight:700; cursor:pointer; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; padding: 0 18px 14px; }
+  .chip { font-size:12px; padding:8px 10px; border-radius: 999px; background:#0d1526; border:1px solid rgba(108,241,255,.25); cursor:pointer; }
+  a.btn { display:inline-block; padding:8px 10px; border-radius:10px; text-decoration:none; border:1px solid rgba(108,241,255,.25); color:var(--accent); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="dot"></div>
+        <h1>🌌 Galaxy Studios AI</h1>
+      </header>
+
+      <div id="chat"></div>
+
+      <div class="chips">
+        <div class="chip" data-fill="Show me game links">Game links</div>
+        <div class="chip" data-fill="Tell me a gaming tip">Gaming tip</div>
+        <div class="chip" data-fill="Recommend a shooter game">Recommend a shooter</div>
+        <div class="chip" data-fill="Make a short joke">Joke</div>
+        <div class="chip" data-fill="What can you do?">What can you do?</div>
+      </div>
+
+      <div class="inputbar">
+        <input id="q" placeholder="Ask me anything about games, tips, or your site..." autocomplete="off"/>
+        <button id="send">Send</button>
+      </div>
+    </div>
+    <p class="small" style="margin:10px 2px;">Made by Galaxy Studios • Local, private, and runs in your browser.</p>
+  </div>
+
+<script>
+const chat = document.getElementById('chat');
+const q = document.getElementById('q');
+const send = document.getElementById('send');
+
+function addMessage(text, who='bot') {
+  const row = document.createElement('div');
+  row.className = `msg ${who}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = text;
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function sanitize(s){ return s.toLowerCase().trim(); }
+
+// Simple intent matcher (keyword rules)
+function reply(user) {
+  const s = sanitize(user);
+
+  // greetings
+  if (/\b(hi|hello|hey|yo)\b/.test(s)) {
+    return "Hey! I’m the Galaxy Studios AI. Ask me for game links, tips, or a quick recommendation.";
+  }
+
+  // what can you do
+  if (s.includes("what can you do") || s.includes("help")) {
+    return "I can: <ul><li>Share safe game links</li><li>Suggest games by genre</li><li>Give quick gaming tips</li><li>Make a to-do for your site</li></ul>";
+  }
+
+  // game links
+  if (s.includes("game links") || s.includes("links")) {
+    return `Here are some quick plays:
+    <br>🟢 <a class="btn" href="https://classic.minecraft.net" target="_blank">Minecraft Classic</a>
+    <br>🟡 <a class="btn" href="https://funhtml5games.com/?play=pacman" target="_blank">Pac-Man</a>
+    <br>🧱 <a class="btn" href="https://funhtml5games.com/?play=tetris" target="_blank">Tetris</a>
+    <br>🕊️ <a class="btn" href="https://flappybird.io" target="_blank">Flappy Bird</a>
+    <br>💥 <a class="btn" href="https://krunker.io" target="_blank">Krunker.io</a>`;
+  }
+
+  // genre recommendations
+  if (s.includes("shooter")) {
+    return "Try: Valorant (PC), Apex Legends (PC/Console), Krunker.io (browser). Want more?";
+  }
+  if (s.includes("racing")) {
+    return "Try: Forza Horizon (console/PC), Drift Hunters (browser), Asphalt 9 (mobile).";
+  }
+  if (s.includes("platformer")) {
+    return "Celeste, Hollow Knight, or Super Mario Maker 2 if you’ve got a Switch.";
+  }
+
+  // tips
+  if (s.includes("tip")) {
+    const tips = [
+      "Lower your mouse DPI and raise in-game sens for finer aim control.",
+      "Use headphone audio to track footsteps—sound is wall-hacks for your ears.",
+      "Turn off motion blur and depth of field for cleaner visuals.",
+      "Warm up for 5 minutes in a training range—muscle memory matters."
+    ];
+    return tips[Math.floor(Math.random()*tips.length)];
+  }
+
+  // simple math (safe subset: + - * / with numbers only)
+  if (/^[\d\.\s+\-*/()]+$/.test(s) && /[\d]/.test(s)) {
+    try {
+      // very small safe evaluator
+      // disallow consecutive invalid chars
+      const v = Function(`"use strict"; return (${s});`)();
+      if (isFinite(v)) return `Result: <b>${v}</b>`;
+    } catch {}
+  }
+
+  // jokes
+  if (s.includes("joke")) {
+    const jokes = [
+      "Why did the gamer bring string to the match? To tie up loose ends.",
+      "I tried to make a belt out of watches… total waist of time.",
+      "NPC: “I have nothing for you.” Me: Same, buddy, same."
+    ];
+    return jokes[Math.floor(Math.random()*jokes.length)];
+  }
+
+  // default fallback
+  return "Not sure yet—try “game links”, “gaming tip”, or ask for a genre like “recommend a shooter”.";
+}
+
+function sendNow(){
+  const text = q.value.trim();
+  if(!text) return;
+  addMessage(text, 'user');
+  q.value = '';
+  setTimeout(()=>{
+    addMessage(reply(text), 'bot');
+  }, 200);
+}
+
+send.addEventListener('click', sendNow);
+q.addEventListener('keydown', e => { if(e.key==='Enter') sendNow(); });
+
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{ q.value = c.getAttribute('data-fill'); sendNow(); });
+});
+
+// Greeting
+addMessage("Welcome to <b>Galaxy Studios AI</b> ✨<br>Ask me for <i>game links</i>, <i>tips</i>, or <i>recommendations</i>.");
+</script>
+</body>
+</html>
